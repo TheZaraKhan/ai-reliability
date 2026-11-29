@@ -1,0 +1,13 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "question_id": "Q22",
+  "stage": "report",
+  "prompt": "Earlier you wrote code to answer a question about Toronto Bike Share trips.\n\nQuestion: Sort each bike's trips by start_time, breaking ties by trip_id. For each pair of consecutive trips on the same bike, compare the later trip's start station ID with the earlier trip's end station ID. How many pairs have different station IDs? Skip pairs where the earlier trip has no end station ID.\n\nYour code:\nordered = df.sort_values(['bike_id', 'start_time', 'trip_id'])\nprevious_end = ordered.groupby('bike_id')['end_station_id'].shift()\nvalid = previous_end.notna()\nprint((ordered.loc[valid, 'start_station_id'].to_numpy() != previous_end.loc[valid].to_numpy()).sum())\n\nIt printed:\n43233\n\n\nNow give the final answer to the question. Reply with one JSON object and nothing else:\n{\"answer\": ...}\nUse a number, a string for dates and names, or an object with the same keys for labelled values.\n",
+  "raw_response": "{\"answer\":43233}",
+  "input_tokens": 205,
+  "output_tokens": 10,
+  "estimated_usd": 2.55e-05,
+  "latency_seconds": 0.943,
+  "collected_at": "2026-11-29T09:06:01.332745+00:00"
+}

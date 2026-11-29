@@ -1,0 +1,13 @@
+{
+  "provider": "mock",
+  "model": "mock-v1",
+  "question_id": "Q01",
+  "stage": "report",
+  "prompt": "Earlier you wrote code to answer a question about Toronto Bike Share trips.\n\nQuestion: How many trip records are in the quarter?\n\nYour code:\nprint(len(df))\n\nIt printed:\n779266\n\n\nNow give the final answer to the question. Reply with one JSON object and nothing else:\n{\"answer\": ...}\nUse a number, a string for dates and names, or an object with the same keys for labelled values.\n",
+  "raw_response": "{\"answer\": \"779266\"}",
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_usd": 0.0,
+  "latency_seconds": 0.0,
+  "collected_at": "2026-11-29T07:49:39.591087+00:00"
+}

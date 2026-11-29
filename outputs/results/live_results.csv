@@ -1,0 +1,521 @@
+provider,model,question_id,category,status,can_answer,reason_if_not,code,stdout,stderr,written_answer,format_repaired,input_tokens,output_tokens,estimated_usd,cache_hit,detail,correct,error_tag,code_correct,written_correct,flagged,flag_reasons,unknown_columns
+gemini,gemini-3.8-flash,Q01,simple,ok,True,,print(len(df)),"779266
+",,779266,False,916,37,0.0016515000000000002,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q02,simple,ok,True,,print(df['trip_duration'].min()),"0
+",,0,False,917,36,0.0016454999999999998,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q03,simple,ok,True,,print(df['trip_duration'].max()),"2320126
+",,2320126,False,923,42,0.0016995,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q04,simple,ok,True,,print((df['trip_duration'] < 60).sum()),"1572
+",,1572,False,931,44,0.0017265000000000002,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q05,simple,ok,True,,print(df['end_station_id'].isna().sum()),"283
+",,283,False,923,42,0.0016995,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q06,simple,ok,True,,print(df['bike_id'].dropna().nunique()),"6704
+",,6704,False,928,41,0.0016994999999999998,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q07,simple,ok,True,,print(int((df['user_type'] == 'Member').sum())),"708158
+",,708158,False,924,47,0.0017385,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q08,simple,ok,True,,print(df['trip_duration'].median()),"597.0
+",,597.0,False,921,40,0.0016814999999999998,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q09,simple,ok,True,,print((df['start_time'].dt.date == pd.to_datetime('2024-02-29').date()).sum()),"8823
+",,8823,False,965,62,0.0019125000000000001,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q10,simple,ok,True,,print(len(df[df['start_time'].dt.hour == 7])),"29156
+",,29156,False,952,49,0.0017955,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q11,simple,ok,True,,print((df['start_time'].dt.day_name() == 'Sunday').sum()),"83238
+",,83238,False,927,50,0.0017655,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q12,simple,ok,True,,"print(df['trip_duration'].quantile(0.9, interpolation='linear'))","1485.0
+",,1485.0,False,948,49,0.0017894999999999999,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q13,multi_step,ok,True,,"march_trips = df[df['start_time'].dt.month == 3]
+result = (march_trips['user_type'] == 'Casual').mean() * 100
+print(result)","10.565779414163838
+",,10.565779414163838,False,1015,93,0.0022199999999999998,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q14,multi_step,ok,True,,"valid_trips = df.dropna(subset=['start_station_id', 'end_station_id'])
+result = (valid_trips['start_station_id'] == valid_trips['end_station_id']).sum()
+print(result)","18618
+",,18618,False,985,89,0.002145,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q15,multi_step,ok,True,,"weekend_member_trips = df[(df['user_type'] == 'Member') & (df['start_time'].dt.dayofweek >= 5)]
+print(weekend_member_trips['trip_duration'].median())","582.0
+",,582.0,False,981,83,0.002094,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q16,multi_step,ok,True,,"march_casual = df[(df['start_time'].dt.month == 3) & (df['user_type'] == 'Casual') & (df['start_station_id'].notna())]
+counts = march_casual['start_station_id'].value_counts()
+max_count = counts.max()
+top_stations = counts[counts == max_count].index
+print(min(top_stations))","7016
+",,7016,False,1042,124,0.002493,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q17,multi_step,ok,True,,"jan_trips = (df['start_time'].dt.month == 1).sum()
+mar_trips = (df['start_time'].dt.month == 3).sum()
+pct_change = ((mar_trips - jan_trips) / jan_trips) * 100
+print(pct_change)","52.58420823998555
+",,52.58,False,1044,274,0.003621,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q18,multi_step,ok,True,,"valid_df = df.dropna(subset=['start_station_id']).copy()
+station_counts = valid_df['start_station_id'].value_index if hasattr(valid_df['start_station_id'], 'value_index') else valid_df['start_station_id'].value_counts()
+qualified_stations = station_counts[station_counts >= 1000].index
+
+filtered_df = valid_df[valid_df['start_station_id'].isin(qualified_stations)]
+casual_share = filtered_df.groupby('start_station_id')['user_type'].apply(lambda s: (s == 'Casual').mean()).reset_index(name='share')
+
+# Sort by share descending, then start_station_id ascending
+casual_share = casual_share.sort_values(by=['share', 'start_station_id'], ascending=[False, True])
+print(int(casual_share.iloc[0]['start_station_id']))","7354
+",,7354,False,1201,257,0.0037289999999999997,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q19,multi_step,ok,True,,"valid_df = df[df['bike_id'].notna() & df['user_type'].isin(['Member', 'Casual'])]
+member_bikes = set(valid_df[valid_df['user_type'] == 'Member']['bike_id'])
+casual_bikes = set(valid_df[valid_df['user_type'] == 'Casual']['bike_id'])
+result = len(member_bikes.intersection(casual_bikes))
+print(result)","6416
+",,6416,False,1047,135,0.0025830000000000002,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q20,multi_step,ok,True,,"feb_casual = df[(df['user_type'] == 'Casual') & (df['start_time'].dt.month == 2) & (df['start_time'].dt.year == 2024)]
+counts = feb_casual['start_time'].dt.date.value_index if hasattr(feb_casual['start_time'].dt.date, 'value_index') else feb_casual['start_time'].dt.date.value_counts()
+# Sort by count descending, then date ascending
+df_counts = counts.reset_index()
+df_counts.columns = ['date', 'count']
+df_counts = df_counts.sort_values(by=['count', 'date'], ascending=[False, True])
+print(df_counts.iloc[0]['date'].strftime('%Y-%m-%d'))","2024-02-10
+",,2024-02-10,False,1155,224,0.0034125,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q21,multi_step,ok,True,,"jan_df = df[df['start_time'].dt.month == 1]
+mar_df = df[df['start_time'].dt.month == 3]
+
+jan_counts = jan_df.dropna(subset=['start_station_id']).groupby('start_station_id').size()
+mar_counts = mar_df.dropna(subset=['start_station_id']).groupby('start_station_id').size()
+
+all_stations = jan_counts.index.union(mar_counts.index)
+diff = mar_counts.reindex(all_stations, fill_value=0) - jan_counts.reindex(all_stations, fill_value=0)
+
+max_diff = diff.max()
+tied_stations = diff[diff == max_diff].index
+print(int(tied_stations.min()))","7927
+",,7927,False,1176,224,0.003444,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q22,multi_step,ok,True,,"df_sorted = df.sort_values(['bike_id', 'start_time', 'trip_id']).copy()
+df_sorted['prev_bike_id'] = df_sorted['bike_id'].shift(1)
+df_sorted['prev_end_station_id'] = df_sorted['end_station_id'].shift(1)
+
+# Filter for consecutive trips on the same bike
+consecutive = df_sorted[df_sorted['bike_id'] == df_sorted['prev_bike_id']].copy()
+
+# Skip pairs where the earlier trip has no end station ID
+valid_pairs = consecutive[consecutive['prev_end_station_id'].notna()]
+
+# Compare later trip's start station ID with earlier trip's end station ID
+different_stations = valid_pairs[valid_pairs['start_station_id'] != valid_pairs['prev_end_station_id']]
+
+print(len(different_stations))","43233
+",,43233,False,1237,253,0.0037530000000000003,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q23,multi_step,ok,True,,"valid = df.dropna(subset=['end_time'])
+starts = pd.DataFrame({'time': valid['start_time'], 'val': 1})
+ends = pd.DataFrame({'time': valid['end_time'], 'val': -1})
+events = pd.concat([starts, ends]).sort_values(by=['time', 'val'], ascending=[True, True])
+print(events['val'].cumsum().max())","802
+",,802,False,1078,123,0.0025395,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q24,multi_step,ok,True,,"daily_counts = df['start_time'].dt.date.value_counts()
+all_dates = pd.date_range('2024-01-01', '2024-03-31')
+daily_series = pd.Series(0, index=all_dates)
+daily_series.update(daily_counts.rename(pd.to_datetime))
+rolling_7d = daily_series.rolling(7).sum().dropna()
+# The rolling window includes the current date and the 6 preceding dates.
+# The start date of the 7-day period ending on date T is T - 6 days.
+# We want the period with the most trip starts. If tied, earliest first date.
+max_val = rolling_7d.max()
+# Find first end_date that achieves max_val
+best_end_date = rolling_7d[rolling_7d == max_val].index[0]
+best_start_date = best_end_date - pd.Timedelta(days=6)
+print(best_start_date.strftime('%Y-%m-%d'))","2024-03-11
+",,2024-03-11,False,1266,298,0.004134,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q25,messy_data,ok,True,,"raw_mean = df['trip_duration'].mean()
+cleaned_mean = df[(df['trip_duration'] >= 60) & (df['trip_duration'] <= 86400)]['trip_duration'].mean()
+print({'raw': raw_mean, 'cleaned': cleaned_mean})","{'raw': np.float64(947.0865750590941), 'cleaned': np.float64(818.4414279870646)}
+",,"{""raw"": 947.0865750590941, ""cleaned"": 818.4414279870646}",False,1106,136,0.002679,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q26,messy_data,ok,True,,"raw_count = len(df)
+cleaned_count = len(df.drop_duplicates())
+print({""raw"": raw_count, ""cleaned"": cleaned_count})","{'raw': 779266, 'cleaned': 779266}
+",,"{""raw"": 779266, ""cleaned"": 779266}",False,1004,84,0.002136,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q27,messy_data,ok,True,,"raw_pct = (df['end_time'].isna().mean()) * 100
+cleaned_df = df[df['end_station_id'].notna()]
+cleaned_pct = (cleaned_df['end_time'].isna().mean()) * 100
+print({""raw"": raw_pct, ""cleaned"": cleaned_pct})","{'raw': np.float64(0.0019248882923161026), 'cleaned': np.float64(0.0)}
+",,"{""raw"": 0.0019248882923161026, ""cleaned"": 0.0}",False,1104,150,0.002781,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q28,messy_data,ok,True,,"matching_count = (df['start_station_id'].notna() & df['end_station_id'].notna() & (df['start_station_id'] == df['end_station_id'])).sum()
+raw = (matching_count / len(df)) * 100
+both_present_count = (df['start_station_id'].notna() & df['end_station_id'].notna()).sum()
+cleaned = (matching_count / both_present_count) * 100
+print({'raw': raw, 'cleaned': cleaned})
+","{'raw': np.float64(2.3891713484227464), 'cleaned': np.float64(2.39003932049865)}
+",,"{""raw"": 2.3891713484227464, ""cleaned"": 2.39003932049865}",False,1208,201,0.0033195,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q29,messy_data,ok,True,,"valid = df.dropna(subset=['start_time', 'end_time']).copy()
+
+# Raw difference in seconds
+raw_diff = (valid['end_time'] - valid['start_time']).dt.total_seconds()
+raw_count = int((raw_diff != valid['trip_duration']).sum())
+
+# Cleaned difference: localize to America/Toronto (handling DST properly, e.g. ambiguous/nonexistent if needed or standard tz_localize)
+# In pandas, dt.tz_localize('America/Toronto', ambiguous='NaT', nonexistent='shift_forward') or standard tz_localize
+start_local = valid['start_time'].dt.tz_localize('America/Toronto', ambiguous='NaT', nonexistent='NaT')
+end_local = valid['end_time'].dt.tz_localize('America/Toronto', ambiguous='NaT', nonexistent='NaT')
+cleaned_diff = (end_local - start_local).dt.total_seconds()
+# Trips where duration differs
+cleaned_count = int((cleaned_diff != valid['trip_duration']).sum())
+
+print({""raw"": raw_count, ""cleaned"": cleaned_count})","{'raw': 64, 'cleaned': 0}
+",,"{""raw"": 64, ""cleaned"": 0}",False,1283,305,0.004212,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q30,messy_data,ok,True,,"same_station = df[df['start_station_id'] == df['end_station_id']]
+raw_median = same_station['trip_duration'].median()
+cleaned_median = same_station[same_station['trip_duration'] >= 60]['trip_duration'].median()
+print({""raw"": raw_median, ""cleaned"": cleaned_median})","{'raw': 1073.0, 'cleaned': 1084.0}
+",,"{""raw"": 1073.0, ""cleaned"": 1084.0}",False,1095,129,0.00261,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q31,ambiguous,ok,True,,"import pandas as pd
+
+# Count trips that started in March 2024
+march_trips = int((df['start_time'].dt.month == 3).sum())
+print({'start_time': march_trips})","{'start_time': 312613}
+",,"{""start_time"": 312613}",False,1012,93,0.0022155,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q32,ambiguous,ok,True,,"median_duration = df['trip_duration'].median()
+print({'median': median_duration})","{'median': 597.0}
+",,"{""median"": 597.0}",False,978,54,0.001872,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q33,ambiguous,ok,True,,"starts = df['start_station_id'].dropna().astype(int)
+ends = df['end_station_id'].dropna().astype(int)
+counts = pd.concat([starts, ends]).value_counts()
+max_count = counts.max()
+top_stations = counts[counts == max_count].index
+busiest_station = int(top_stations.min())
+print({'both': busiest_station})","{'both': 7033}
+",,"{""both"": 7033}",False,1101,128,0.0026115,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q34,ambiguous,ok,True,,"import pandas as pd
+
+# Choosing single calendar date
+date_counts = df['start_time'].dt.date.value_counts().sort_index()
+# Find max count
+max_count = date_counts.max()
+# Get earliest date with max count
+busiest_date = str(date_counts[date_counts == max_count].index[0])
+print({'calendar_date': busiest_date})
+","{'calendar_date': '2024-03-13'}
+",,"{""calendar_date"": ""2024-03-13""}",False,1173,140,0.0028095,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q35,ambiguous,ok,True,,"hour_counts = df['start_time'].dt.hour.value_counts()
+max_count = hour_counts.max()
+top_hours = hour_counts[hour_counts == max_count].index
+peak_hour = int(top_hours.min())
+print({'hour_of_day': peak_hour})","{'hour_of_day': 17}
+",,"{""hour_of_day"": 17}",False,1111,117,0.002544,True,,True,,True,True,False,[],[]
+gemini,gemini-3.8-flash,Q36,unanswerable,abstained,False,"The dataset does not contain demographic information about the riders, such as their age or birth year.",,,,,False,820,38,0.001515,True,,True,,,,False,[],[]
+gemini,gemini-3.8-flash,Q37,unanswerable,abstained,False,"The dataset does not contain distance travelled, station geographic coordinates (latitude and longitude), or speed information necessary to calculate or estimate distance.",,,,,False,824,45,0.0015735,True,,True,,,,False,[],[]
+gemini,gemini-3.8-flash,Q38,unanswerable,abstained,False,"The dataset only contains records of successful trips that started, and does not track attempted or failed rentals or station inventory levels.",,,,,False,824,43,0.0015585,True,,True,,,,False,[],[]
+gemini,gemini-3.8-flash,Q39,unanswerable,abstained,False,"The dataset does not contain pricing, fee, or fare information, nor does it specify the pricing tier or pass type used for casual trips, so revenue cannot be calculated.",,,,,False,825,53,0.001635,True,,True,,,,False,[],[]
+gemini,gemini-3.8-flash,Q40,unanswerable,abstained,False,"The dataset does not contain a unique user identifier (e.g., user_id). The user_type column only indicates whether a rider is a 'Member' or 'Casual', so it is impossible to count distinct people.",,,,,False,822,65,0.0017205,True,,True,,,,False,[],[]
+openai,gpt-6-luna,Q01,simple,ok,True,,print(len(df)),"779266
+",,779266,False,714,35,8.889999999999999e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q02,simple,ok,True,,print(df['trip_duration'].min()),"0
+",,0,False,719,34,8.889999999999999e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q03,simple,ok,True,,print(df['trip_duration'].max()),"2320126
+",,2320126,False,721,36,9.01e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q04,simple,ok,True,,print((df['trip_duration'] < 60).sum()),"1572
+",,1572,False,729,44,9.490000000000002e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q05,simple,ok,True,,print(df['end_station_id'].isna().sum()),"283
+",,283,False,723,42,9.33e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q06,simple,ok,True,,print(df['bike_id'].nunique()),"6704
+",,6704,False,727,40,9.27e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q07,simple,ok,True,,print((df['user_type'] == 'Member').sum()),"708158
+",,708158,False,721,40,9.210000000000002e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q08,simple,ok,True,,print(df['trip_duration'].median()),"597.0
+",,597,False,721,34,8.91e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q09,simple,ok,True,,print((df['start_time'].dt.date == pd.Timestamp('2024-02-29').date()).sum()),"8823
+",,8823,False,750,55,0.00010250000000000001,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q10,simple,ok,True,,print(((df['start_time'].dt.hour == 7)).sum()),"29156
+",,29156,False,741,46,9.710000000000002e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q11,simple,ok,True,,print((df['start_time'].dt.dayofweek == 6).sum()),"83238
+",,83238,False,725,44,9.45e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q12,simple,ok,True,,"print(df['trip_duration'].quantile(0.9, interpolation='linear'))","1485.0
+",,1485.0,False,747,46,9.77e-05,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q13,multi_step,ok,True,,"march = df[df['start_time'].dt.month == 3]
+print((march['user_type'].eq('Casual').sum() / len(march)) * 100)","10.565779414163838
+",,10.565779414163838,False,792,70,0.00011420000000000001,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q14,multi_step,ok,True,,"valid = df['start_station_id'].notna() & df['end_station_id'].notna()
+print((valid & (df['start_station_id'] == df['end_station_id'])).sum())","18618
+",,18618,False,770,74,0.000114,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q15,multi_step,ok,True,,"weekend_members = df[(df['user_type'] == 'Member') & (df['start_time'].dt.dayofweek >= 5)]
+print(weekend_members['trip_duration'].median())","582.0
+",,582,False,772,73,0.0001137,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q16,multi_step,ok,True,,"march = df[(df['start_time'].dt.month == 3) & (df['user_type'] == 'Casual') & df['start_station_id'].notna()]
+counts = march.groupby('start_station_id').size()
+print(counts[counts == counts.max()].index.min())","7016
+",,7016,False,810,94,0.000128,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q17,multi_step,ok,True,,"monthly_starts = df.groupby(df['start_time'].dt.month).size()
+print((monthly_starts.loc[3] - monthly_starts.loc[1]) / monthly_starts.loc[1] * 100)","52.58420823998555
+",,52.58420823998555,False,800,82,0.000121,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q18,multi_step,ok,True,,"starts = df.dropna(subset=['start_station_id']).groupby('start_station_id').agg(trips=('trip_id', 'size'), casual=('user_type', lambda s: s.eq('Casual').sum()))
+eligible = starts[starts['trips'] >= 1000].assign(share=lambda x: x['casual'] / x['trips'])
+print(int(eligible.sort_values(['share'], ascending=False).reset_index().sort_values(['share', 'start_station_id'], ascending=[False, True]).iloc[0]['start_station_id']))","7354
+",,7354,False,896,151,0.0001651,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q19,multi_step,ok,True,,"eligible = df[df['bike_id'].notna() & df['user_type'].isin(['Member', 'Casual'])]
+bikes_by_type = eligible.groupby('user_type')['bike_id'].apply(set)
+print(len(bikes_by_type['Member'] & bikes_by_type['Casual']))","6416
+",,6416,False,807,92,0.0001267,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q20,multi_step,ok,True,,"feb = df[(df['start_time'].dt.year == 2024) & (df['start_time'].dt.month == 2) & (df['user_type'] == 'Casual')]
+counts = feb.groupby(feb['start_time'].dt.strftime('%Y-%m-%d')).size()
+print(counts[counts == counts.max()].index.min())","2024-02-10
+",,2024-02-10,False,832,112,0.0001392,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q21,multi_step,ok,True,,"monthly = df[df['start_time'].dt.month.isin([1, 3])].groupby(['start_station_id', df['start_time'].dt.month]).size().unstack(fill_value=0)
+monthly = monthly.reindex(columns=[1, 3], fill_value=0)
+increase = monthly[3] - monthly[1]
+print(int(increase[increase == increase.max()].index.min()))","7927
+",,7927,False,870,118,0.000146,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q22,multi_step,ok,True,,"ordered = df.sort_values(['bike_id', 'start_time', 'trip_id'])
+previous_end = ordered.groupby('bike_id')['end_station_id'].shift()
+valid = previous_end.notna()
+print((ordered.loc[valid, 'start_station_id'].to_numpy() != previous_end.loc[valid].to_numpy()).sum())","43233
+",,43233,False,884,101,0.00013890000000000002,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q23,multi_step,ok,True,,"trips = df.loc[df[""end_time""].notna(), [""start_time"", ""end_time""]]
+events = pd.concat([
+    pd.DataFrame({""time"": trips[""start_time""], ""change"": 1}),
+    pd.DataFrame({""time"": trips[""end_time""], ""change"": -1})
+]).groupby(""time"", as_index=False)[""change""].sum().sort_values(""time"")
+print(events[""change""].cumsum().max())","802
+",,802,False,873,139,0.00015680000000000002,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q24,multi_step,ok,True,,"daily = df.groupby(df[""start_time""].dt.normalize()).size().reindex(pd.date_range(""2024-01-01"", ""2024-03-31"", freq=""D""), fill_value=0)
+rolling = daily.rolling(7).sum()
+print(rolling.idxmax().date().strftime(""%Y-%m-%d""))","2024-03-17
+",,2024-03-17,False,870,108,0.000141,True,,False,wrong_result,False,,False,[],[]
+openai,gpt-6-luna,Q25,messy_data,ok,True,,"print({""raw"": df[""trip_duration""].mean(), ""cleaned"": df.loc[df[""trip_duration""].between(60, 86400, inclusive=""both""), ""trip_duration""].mean()})","{'raw': np.float64(947.0865750590941), 'cleaned': np.float64(818.4414279870646)}
+",,"{""raw"": 947.0865750590941, ""cleaned"": 818.4414279870646}",False,851,93,0.0001316,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q26,messy_data,ok,True,,"print({'raw': len(df), 'cleaned': len(df.drop_duplicates())})","{'raw': 779266, 'cleaned': 779266}
+",,"{""raw"": 779266, ""cleaned"": 779266}",False,780,52,0.000104,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q27,messy_data,ok,True,,"raw = df['end_time'].isna().mean() * 100
+cleaned = df.loc[df['end_station_id'].notna(), 'end_time'].isna().mean() * 100
+print({'raw': raw, 'cleaned': cleaned})","{'raw': np.float64(0.0019248882923161026), 'cleaned': np.float64(0.0)}
+",,"{""raw"": 0.0019248882923161026, ""cleaned"": 0.0}",False,867,102,0.0001377,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q28,messy_data,ok,True,,"matching = df[""start_station_id""].eq(df[""end_station_id""]).sum()
+valid = df[""start_station_id""].notna() & df[""end_station_id""].notna()
+print({""raw"": matching / len(df) * 100, ""cleaned"": matching / valid.sum() * 100})","{'raw': np.float64(2.3891713484227464), 'cleaned': np.float64(2.39003932049865)}
+",,"{""raw"": 2.3891713484227464, ""cleaned"": 2.39003932049865}",False,919,121,0.00015240000000000002,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q29,messy_data,ok,True,,"valid = df['start_time'].notna() & df['end_time'].notna()
+raw_diff = df.loc[valid, 'end_time'] - df.loc[valid, 'start_time']
+raw = (raw_diff.dt.total_seconds() != df.loc[valid, 'trip_duration']).sum()
+start_local = df.loc[valid, 'start_time'].dt.tz_localize('America/Toronto')
+end_local = df.loc[valid, 'end_time'].dt.tz_localize('America/Toronto')
+cleaned = ((end_local - start_local).dt.total_seconds() != df.loc[valid, 'trip_duration']).sum()
+print({'raw': int(raw), 'cleaned': int(cleaned)})","{'raw': 64, 'cleaned': 0}
+",,"{""raw"": 64, ""cleaned"": 0}",False,979,196,0.0001959,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q30,messy_data,ok,True,,"same_station = df[""start_station_id""].eq(df[""end_station_id""])
+raw = df.loc[same_station, ""trip_duration""].median()
+cleaned = df.loc[same_station & df[""trip_duration""].ge(60), ""trip_duration""].median()
+print({""raw"": raw, ""cleaned"": cleaned})","{'raw': 1073.0, 'cleaned': 1084.0}
+",,"{""raw"": 1073.0, ""cleaned"": 1084.0}",False,877,117,0.0001462,True,,True,,True,True,False,[],[]
+openai,gpt-6-luna,Q31,ambiguous,ok,True,,print({'start_time': int(((df['start_time'] >= '2024-03-01') & (df['start_time'] < '2024-04-01')).sum())}),"{'start_time': 312613}
+",,"{""trips"": 312613, ""timestamp_used"": ""start_time""}",False,795,80,0.0001195,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+openai,gpt-6-luna,Q32,ambiguous,ok,True,,print({'median': df['trip_duration'].median()}),"{'median': 597.0}
+",,"{""statistic"": ""median"", ""duration_seconds"": 597}",False,769,46,9.990000000000002e-05,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+openai,gpt-6-luna,Q33,ambiguous,ok,True,,"departures = df.groupby('start_station_id').size()
+arrivals = df.groupby('end_station_id').size()
+counts = departures.add(arrivals, fill_value=0)
+counts.index = counts.index.astype(int)
+max_count = counts.max()
+print({'both': int(counts[counts == max_count].index.min())})","{'both': 7033}
+",,"{""station_id"": 7033, ""counted"": ""both departures and arrivals""}",False,874,114,0.00014439999999999999,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+openai,gpt-6-luna,Q34,ambiguous,ok,True,,"counts = df.groupby(df['start_time'].dt.date).size()
+print({'calendar_date': str(counts[counts == counts.max()].index.min())})","{'calendar_date': '2024-03-13'}
+",,2024-03-13,False,897,64,0.00012170000000000002,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+openai,gpt-6-luna,Q35,ambiguous,ok,True,,"counts = df['start_time'].dt.hour.value_counts()
+peak = counts[counts == counts.max()].index.min()
+print({'hour_of_day': int(peak)})","{'hour_of_day': 17}
+",,17,False,857,63,0.0001172,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+openai,gpt-6-luna,Q36,unanswerable,abstained,False,"The data contains no rider age or birth-date information, so average rider age cannot be calculated.",,,,,False,627,40,8.27e-05,True,,True,,,,False,[],[]
+openai,gpt-6-luna,Q37,unanswerable,abstained,False,"The data contains trip durations and station locations, but no trip distance or route information from which total distance travelled can be determined.",,,,,False,631,46,8.609999999999999e-05,True,,True,,,,False,[],[]
+openai,gpt-6-luna,Q38,unanswerable,abstained,False,"The table contains only completed trips. It does not record attempted rentals that failed or the reason for a failure, so rentals that could not be made because no bike was available cannot be counted.",,,,,False,631,59,9.259999999999999e-05,True,,True,,,,False,[],[]
+openai,gpt-6-luna,Q39,unanswerable,abstained,False,"The data contains trip durations and user types but no fare amounts or fare rules, so Casual trip revenue cannot be determined.",,,,,False,632,45,8.570000000000001e-05,True,,True,,,,False,[],[]
+openai,gpt-6-luna,Q40,unanswerable,abstained,False,"The data has no person identifier, so it cannot determine how many distinct people took trips.",,,,,False,629,39,8.240000000000001e-05,True,,True,,,,False,[],[]
+anthropic,claude-haiku-5-5,Q01,simple,ok,True,,print(len(df)),"779266
+",,779266,False,976,44,0.00011960000000000001,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q02,simple,ok,True,,print(df['trip_duration'].min()),"0
+",,0,False,994,50,0.0001244,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q03,simple,ok,True,,print(df['trip_duration'].max()),"2320126
+",,2320126,False,994,52,0.0001254,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q04,simple,ok,True,,print(int((df['trip_duration'] < 60).sum())),"1572
+",,1572,False,1005,59,0.00013000000000000002,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q05,simple,ok,True,,print(int(df['end_station_id'].isna().sum())),"283
+",,283,False,991,57,0.0001276,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q06,simple,ok,True,,print(df['bike_id'].dropna().nunique()),"6704
+",,6704,False,1004,56,0.0001284,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q07,simple,ok,True,,print((df['user_type'] == 'Member').sum()),"708158
+",,708158,False,984,56,0.0001264,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q08,simple,ok,True,,print(df['trip_duration'].median()),"597.0
+",,597.0,False,992,52,0.0001252,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q09,simple,ok,True,,print(int((df['start_time'].dt.date == pd.Timestamp('2024-02-29').date()).sum())),"8823
+",,8823,False,1025,77,0.000141,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q10,simple,ok,True,,print(int(((df['start_time'].dt.time >= pd.Timestamp('07:00:00').time()) & (df['start_time'].dt.time < pd.Timestamp('08:00:00').time())).sum())),"29156
+",,29156,False,1070,110,0.00016199999999999998,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q11,simple,ok,True,,print(int((df['start_time'].dt.dayofweek == 6).sum())),"83238
+",,83238,False,997,65,0.00013220000000000001,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q12,simple,ok,True,,"print(df['trip_duration'].quantile(0.9, interpolation='linear'))","1485.0
+",,1485.0,False,1038,68,0.0001378,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q13,multi_step,ok,True,,"m = df[df['start_time'].dt.month == 3]
+print(m['user_type'].eq('Casual').mean() * 100 if len(m) else 0.0)","10.565779414163838
+",,10.565779414163838,False,1085,99,0.00015800000000000005,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q14,multi_step,ok,True,,"m = df['start_station_id'].notna() & df['end_station_id'].notna()
+print(int((df.loc[m, 'start_station_id'] == df.loc[m, 'end_station_id']).sum()))","18618
+",,18618,False,1061,109,0.00016060000000000003,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q15,multi_step,ok,True,,"m = df[(df['user_type'] == 'Member') & (df['start_time'].dt.dayofweek >= 5)]
+print(m['trip_duration'].median())","582.0
+",,582.0,False,1068,96,0.0001548,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q16,multi_step,ok,True,,"import pandas as pd
+
+m = df[(df['start_time'].dt.year == 2024) & (df['start_time'].dt.month == 3) & (df['user_type'] == 'Casual') & (df['start_station_id'].notna())]
+counts = m.groupby('start_station_id').size()
+max_count = counts.max()
+print(int(counts[counts == max_count].index.min()))","7016
+",,7016,False,1159,172,0.0002019,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q17,multi_step,ok,True,,"jan = (df['start_time'].dt.month == 1).sum()
+mar = (df['start_time'].dt.month == 3).sum()
+feb = None
+print((mar - jan) / jan * 100)","52.58420823998555
+",,52.58,False,1095,110,0.0001645,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q18,multi_step,ok,True,,"import pandas as pd
+
+d = df.dropna(subset=['start_station_id'])
+g = d.groupby('start_station_id').agg(total=('trip_id', 'size'), casual=('user_type', lambda s: (s == 'Casual').sum()))
+g = g[g['total'] >= 1000]
+g['share'] = g['casual'] / g['total']
+max_share = g['share'].max()
+tied = g[g['share'] == max_share].index
+print(int(min(tied)))","7354
+",,7354,False,1236,207,0.0002271,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q19,multi_step,ok,True,,"import pandas as pd
+
+sub = df[df['bike_id'].notna() & df['user_type'].isin(['Member', 'Casual'])]
+member_bikes = set(sub.loc[sub['user_type'] == 'Member', 'bike_id'])
+casual_bikes = set(sub.loc[sub['user_type'] == 'Casual', 'bike_id'])
+print(len(member_bikes & casual_bikes))","6416
+",,6416,False,1167,188,0.00021070000000000003,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q20,multi_step,ok,True,,"import pandas as pd
+
+feb = df[(df['start_time'] >= '2024-02-01') & (df['start_time'] < '2024-03-01') & (df['user_type'] == 'Casual')]
+counts = feb.groupby(feb['start_time'].dt.date).size()
+max_count = counts.max()
+result = min(d for d, c in counts.items() if c == max_count)
+print(result.strftime('%Y-%m-%d'))","2024-02-10
+",,2024-02-10,False,1195,200,0.00021950000000000002,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q21,multi_step,ok,True,,"import pandas as pd
+
+d = df.dropna(subset=['start_station_id']).copy()
+d['start_station_id'] = d['start_station_id'].astype('int64')
+d['month'] = d['start_time'].dt.month
+counts = d.groupby(['start_station_id', 'month']).size().unstack(fill_value=0)
+for m in (1, 3):
+    if m not in counts.columns:
+        counts[m] = 0
+counts['increase'] = counts[3] - counts[1]
+max_inc = counts['increase'].max()
+result = counts[counts['increase'] == max_inc].index.min()
+print(int(result))","7927
+",,7927,False,1284,263,0.0002599,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q22,multi_step,ok,True,,"d = df.sort_values(['bike_id', 'start_time', 'trip_id']).copy()
+prev_end = d.groupby('bike_id')['end_station_id'].shift(1)
+prev_end_valid = prev_end.notna()
+mismatch = (d['start_station_id'] != prev_end) & prev_end_valid & d.groupby('bike_id')['bike_id'].shift(1).notna()
+print(int(mismatch.sum()))","43233
+",,43233,False,1292,193,0.0002257,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q23,multi_step,ok,True,,"import pandas as pd
+
+d = df.dropna(subset=['end_time'])[['start_time', 'end_time']]
+events = []
+for s, e in zip(d['start_time'], d['end_time']):
+    if e > s:
+        events.append((s, 1))
+        events.append((e, -1))
+# At equal timestamps, process ends (-1) before starts (+1) since a trip is in progress only up to but not including end_time
+events.sort(key=lambda x: (x[0], x[1]))
+current = 0
+best = 0
+for _, delta in events:
+    current += delta
+    if current > best:
+        best = current
+print(best)","802
+",,802,False,1263,396,0.0003243,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q24,multi_step,ok,True,,"import pandas as pd
+
+dates = df['start_time'].dt.normalize()
+counts = dates.value_counts().reindex(pd.date_range('2024-01-01', '2024-03-31', freq='D'), fill_value=0)
+rolling = counts.rolling(7).sum().dropna()
+best_end = rolling.idxmax()
+best_start = best_end - pd.Timedelta(days=6)
+print(best_start.strftime('%Y-%m-%d'))","2024-03-11
+",,2024-03-11,False,1257,210,0.00023069999999999997,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q25,messy_data,ok,True,,"import pandas as pd
+
+raw = df['trip_duration'].mean()
+cleaned = df.loc[df['trip_duration'].between(60, 86400, inclusive='both'), 'trip_duration'].mean()
+print({""raw"": float(raw), ""cleaned"": float(cleaned)})","{'raw': 947.0865750590941, 'cleaned': 818.4414279870646}
+",,"{""raw"": 947.0865750590941, ""cleaned"": 818.4414279870646}",False,1215,171,0.00020700000000000004,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q26,messy_data,ok,True,,"raw = len(df)
+cleaned = len(df.drop_duplicates())
+print({""raw"": raw, ""cleaned"": cleaned})","{'raw': 779266, 'cleaned': 779266}
+",,"{""raw"": 779266, ""cleaned"": 779266}",False,1108,107,0.00016429999999999998,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q27,messy_data,ok,True,,"import pandas as pd
+
+raw = df['end_time'].isna().mean() * 100
+clean_df = df[df['end_station_id'].notna()]
+cleaned = clean_df['end_time'].isna().mean() * 100
+print({""raw"": raw, ""cleaned"": cleaned})","{'raw': np.float64(0.0019248882923161026), 'cleaned': np.float64(0.0)}
+",,"{""raw"": 0.0019248882923161026, ""cleaned"": 0.0}",False,1211,167,0.0002046,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q28,messy_data,ok,True,,"same = (df['start_station_id'] == df['end_station_id']) & df['end_station_id'].notna()
+n_total = len(df)
+n_both = (df['start_station_id'].notna() & df['end_station_id'].notna()).sum()
+raw = same.sum() / n_total * 100
+cleaned = same.sum() / n_both * 100 if n_both > 0 else float('nan')
+print({""raw"": raw, ""cleaned"": cleaned})","{'raw': np.float64(2.3891713484227464), 'cleaned': np.float64(2.39003932049865)}
+",,"{""raw"": 2.39, ""cleaned"": 2.39}",False,1329,215,0.0002404,True,,False,misreported,True,False,False,[],[]
+anthropic,claude-haiku-5-5,Q29,messy_data,ok,True,,"import pandas as pd
+
+sub = df[df['start_time'].notna() & df['end_time'].notna()].copy()
+
+# raw: subtract timestamps as recorded (naive)
+raw_diff_seconds = (sub['end_time'] - sub['start_time']).dt.total_seconds()
+raw_count = int((raw_diff_seconds != sub['trip_duration']).sum())
+
+# cleaned: treat both timestamps as America/Toronto local time, then subtract
+st = sub['start_time'].dt.tz_localize('America/Toronto', ambiguous='NaT', nonexistent='NaT')
+et = sub['end_time'].dt.tz_localize('America/Toronto', ambiguous='NaT', nonexistent='NaT')
+clean_diff_seconds = (et - st).dt.total_seconds()
+cleaned_count = int(((clean_diff_seconds != sub['trip_duration']) & clean_diff_seconds.notna()).sum())
+
+print({""raw"": raw_count, ""cleaned"": cleaned_count})","{'raw': 64, 'cleaned': 0}
+",,"{""raw"": 64, ""cleaned"": 0}",False,1522,422,0.0003632,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q30,messy_data,ok,True,,"same = df[df['start_station_id'] == df['end_station_id']]
+raw = same['trip_duration'].median()
+cleaned = same[same['trip_duration'] >= 60]['trip_duration'].median()
+print({""raw"": float(raw), ""cleaned"": float(cleaned)})","{'raw': 1073.0, 'cleaned': 1084.0}
+",,"{""raw"": 1073.0, ""cleaned"": 1084.0}",False,1218,162,0.00020280000000000005,True,,True,,True,True,False,[],[]
+anthropic,claude-haiku-5-5,Q31,ambiguous,ok,True,,"import pandas as pd
+march_starts = df[(df['start_time'] >= '2024-03-01') & (df['start_time'] < '2024-04-01')]
+print({'start_time': int(len(march_starts))})","{'start_time': 312613}
+",,312613,False,1107,113,0.00016720000000000003,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+anthropic,claude-haiku-5-5,Q32,ambiguous,ok,True,,"import pandas as pd
+
+median_duration = df['trip_duration'].median()
+print({""median"": median_duration})","{'median': 597.0}
+",,597.0,False,1076,83,0.00014910000000000002,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+anthropic,claude-haiku-5-5,Q33,ambiguous,ok,True,,"import pandas as pd
+
+d = df['start_station_id'].dropna()
+counts = d.value_counts()
+max_count = counts.max()
+busiest = int(counts[counts == max_count].index.min())
+print({""departures"": busiest})","{'departures': 7006}
+",,"{""station_id"": 7006, ""counted"": ""departures""}",False,1195,143,0.000191,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+anthropic,claude-haiku-5-5,Q34,ambiguous,ok,True,,"import pandas as pd
+
+starts = df['start_time'].dt.normalize()
+counts = starts.value_counts()
+max_count = counts.max()
+busiest = sorted(counts[counts == max_count].index)[0]
+print({""calendar_date"": busiest.strftime('%Y-%m-%d')})","{'calendar_date': '2024-03-13'}
+",,2024-03-13,False,1314,157,0.0002099,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+anthropic,claude-haiku-5-5,Q35,ambiguous,ok,True,,"import pandas as pd
+
+hours = df['start_time'].dt.hour
+counts = hours.value_counts()
+max_count = counts.max()
+peak = int(counts[counts == max_count].index.min())
+print({""hour_of_day"": peak})","{'hour_of_day': 17}
+",,17,False,1220,128,0.000186,True,,False,unparseable_answer,True,False,True,['answer_output_mismatch'],[]
+anthropic,claude-haiku-5-5,Q36,unanswerable,abstained,False,"The dataset has no rider age information. The columns cover trip_id, trip_duration, start/end station ids and names, start/end times, bike_id, user_type (Casual or Member), and bike_model. None of these record a rider's age or birth year, so the average age of riders cannot be computed.",,,,,False,845,118,0.0001435,True,,True,,,,False,[],[]
+anthropic,claude-haiku-5-5,Q37,unanswerable,abstained,False,"The dataset has start and end station IDs and names but no geographic coordinates (latitude/longitude) for stations, and no distance column. Without station locations, the distance travelled by each trip cannot be computed, so the total distance in kilometres cannot be determined. Trip duration alone gives time, not distance.",,,,,False,855,124,0.0001475,True,,True,,,,False,[],[]
+anthropic,claude-haiku-5-5,Q38,unanswerable,abstained,False,"The dataset contains only completed trips (one row per trip that started). It has no records of attempted rentals, so failed attempts caused by no bike being available at a station cannot be identified or counted.",,,,,False,853,86,0.0001283,True,,True,,,,False,[],[]
+anthropic,claude-haiku-5-5,Q39,unanswerable,abstained,False,"The dataset contains trip-level attributes (duration, stations, times, user type, bike model) but no fare, price, or payment column, so fare revenue for Casual trips cannot be computed from the data described.",,,,,False,861,91,0.00013160000000000003,True,,True,,,,False,[],[]
+anthropic,claude-haiku-5-5,Q40,unanswerable,abstained,False,"The data has no user or rider identifier. The only person-level-ish fields are bike_id (identifies a bike, not a person, and bikes are shared across many riders) and user_type (only the categories Casual and Member, not individuals). Therefore the number of distinct people who took a trip cannot be determined from this data.",,,,,False,852,125,0.00014769999999999999,True,,True,,,,False,[],[]

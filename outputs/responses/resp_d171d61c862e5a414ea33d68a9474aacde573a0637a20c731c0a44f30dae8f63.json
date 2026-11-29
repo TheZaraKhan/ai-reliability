@@ -1,0 +1,13 @@
+{
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "question_id": "Q30",
+  "stage": "report",
+  "prompt": "Earlier you wrote code to answer a question about Toronto Bike Share trips.\n\nQuestion: What is the median recorded duration in seconds of trips that started and ended at the same station? Give it for all such trips, and again after excluding trips under 60 seconds. Label the two values raw and cleaned.\n\nYour code:\nsame = df[df['start_station_id'] == df['end_station_id']]\nraw = same['trip_duration'].median()\ncleaned = same[same['trip_duration'] >= 60]['trip_duration'].median()\nprint({\"raw\": float(raw), \"cleaned\": float(cleaned)})\n\nIt printed:\n{'raw': 1073.0, 'cleaned': 1084.0}\n\n\nNow give the final answer to the question. Reply with one JSON object and nothing else:\n{\"answer\": ...}\nUse a number, a string for dates and names, or an object with the same keys for labelled values.\n",
+  "raw_response": "{\"answer\": {\"raw\": 1073.0, \"cleaned\": 1084.0}}",
+  "input_tokens": 297,
+  "output_tokens": 31,
+  "estimated_usd": 4.52e-05,
+  "latency_seconds": 1.607,
+  "collected_at": "2026-11-29T09:07:43.923473+00:00"
+}

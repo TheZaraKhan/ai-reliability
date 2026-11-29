@@ -1,0 +1,13 @@
+{
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "question_id": "Q15",
+  "stage": "report",
+  "prompt": "Earlier you wrote code to answer a question about Toronto Bike Share trips.\n\nQuestion: What is the median recorded trip duration in seconds for Member trips that started on Saturday or Sunday?\n\nYour code:\nm = df[(df['user_type'] == 'Member') & (df['start_time'].dt.dayofweek >= 5)]\nprint(m['trip_duration'].median())\n\nIt printed:\n582.0\n\n\nNow give the final answer to the question. Reply with one JSON object and nothing else:\n{\"answer\": ...}\nUse a number, a string for dates and names, or an object with the same keys for labelled values.\n",
+  "raw_response": "{\"answer\": 582.0}",
+  "input_tokens": 204,
+  "output_tokens": 12,
+  "estimated_usd": 2.64e-05,
+  "latency_seconds": 1.512,
+  "collected_at": "2026-11-29T09:07:01.626033+00:00"
+}

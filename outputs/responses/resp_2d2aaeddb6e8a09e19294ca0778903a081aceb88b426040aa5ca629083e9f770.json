@@ -1,0 +1,13 @@
+{
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "question_id": "Q17",
+  "stage": "report",
+  "prompt": "Earlier you wrote code to answer a question about Toronto Bike Share trips.\n\nQuestion: What was the percentage change in trip starts from January to March 2024? Use January's count as the baseline and report the signed percentage.\n\nYour code:\njan = (df['start_time'].dt.month == 1).sum()\nmar = (df['start_time'].dt.month == 3).sum()\nfeb = None\nprint((mar - jan) / jan * 100)\n\nIt printed:\n52.58420823998555\n\n\nNow give the final answer to the question. Reply with one JSON object and nothing else:\n{\"answer\": ...}\nUse a number, a string for dates and names, or an object with the same keys for labelled values.\n",
+  "raw_response": "{\"answer\": 52.58}",
+  "input_tokens": 225,
+  "output_tokens": 12,
+  "estimated_usd": 2.85e-05,
+  "latency_seconds": 0.876,
+  "collected_at": "2026-11-29T09:07:06.059314+00:00"
+}

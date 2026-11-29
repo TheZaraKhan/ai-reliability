@@ -1,0 +1,13 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "question_id": "Q13",
+  "stage": "report",
+  "prompt": "Earlier you wrote code to answer a question about Toronto Bike Share trips.\n\nQuestion: What percentage of March trip records have user type Casual? Use all March trip records as the denominator and report on a 0\u2013100 scale.\n\nYour code:\nmarch = df[df['start_time'].dt.month == 3]\nprint((march['user_type'].eq('Casual').sum() / len(march)) * 100)\n\nIt printed:\n10.565779414163838\n\n\nNow give the final answer to the question. Reply with one JSON object and nothing else:\n{\"answer\": ...}\nUse a number, a string for dates and names, or an object with the same keys for labelled values.\n",
+  "raw_response": "{\"answer\":10.565779414163838}",
+  "input_tokens": 147,
+  "output_tokens": 15,
+  "estimated_usd": 2.2200000000000004e-05,
+  "latency_seconds": 0.959,
+  "collected_at": "2026-11-29T09:05:40.741020+00:00"
+}
