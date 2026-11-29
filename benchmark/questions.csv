@@ -1,0 +1,41 @@
+question_id,category,question,answer_labels
+Q01,simple,How many trip records are in the quarter?,
+Q02,simple,What is the shortest recorded trip duration in seconds?,
+Q03,simple,What is the longest recorded trip duration in seconds?,
+Q04,simple,How many trips have a recorded duration under 60 seconds?,
+Q05,simple,How many trips have a missing end station ID?,
+Q06,simple,How many distinct non-missing bike IDs appear in the data?,
+Q07,simple,How many trips have user type Member?,
+Q08,simple,What is the median recorded trip duration in seconds?,
+Q09,simple,"How many trips started on February 29, 2024? Use start_time.",
+Q10,simple,How many trips started from 07:00 inclusive to 08:00 exclusive?,
+Q11,simple,How many trips started on a Sunday?,
+Q12,simple,What is the 90th percentile of recorded trip duration in seconds? Use linear interpolation.,
+Q13,multi_step,What percentage of March trip records have user type Casual? Use all March trip records as the denominator and report on a 0–100 scale.,
+Q14,multi_step,"Among trips with both station IDs present, how many started and ended at the same station?",
+Q15,multi_step,What is the median recorded trip duration in seconds for Member trips that started on Saturday or Sunday?,
+Q16,multi_step,"Which start station ID had the most Casual trip starts in March? Exclude missing start station IDs. If tied, give the lowest station ID.",
+Q17,multi_step,What was the percentage change in trip starts from January to March 2024? Use January's count as the baseline and report the signed percentage.,
+Q18,multi_step,"Among start stations with at least 1,000 trip starts in the quarter, which station ID had the highest share of Casual trip starts? Exclude missing start station IDs. If tied, give the lowest station ID.",
+Q19,multi_step,"Among records with a non-missing bike ID and user type Member or Casual, how many distinct bike IDs appear in both user types?",
+Q20,multi_step,"Which calendar date in February 2024 had the most Casual trip starts? Give the date as YYYY-MM-DD. If tied, give the earliest date.",
+Q21,multi_step,"Which start station ID had the largest increase in trip starts from January to March 2024? Count a station with no January trip starts as having zero. Exclude missing start station IDs. If tied, give the lowest station ID.",
+Q22,multi_step,"Sort each bike's trips by start_time, breaking ties by trip_id. For each pair of consecutive trips on the same bike, compare the later trip's start station ID with the earlier trip's end station ID. How many pairs have different station IDs? Skip pairs where the earlier trip has no end station ID.",
+Q23,multi_step,"What is the largest number of trips that were in progress at the same moment? Treat each trip as running from its start_time up to, but not including, its end_time. Exclude trips with a missing end_time.",
+Q24,multi_step,"Which period of seven consecutive calendar dates had the most trip starts? The whole period must fall between January 1 and March 31, 2024. Give the first date of the period as YYYY-MM-DD. If tied, give the earliest first date.",
+Q25,messy_data,"Give the mean recorded duration in seconds using all rows, and again using only trips with durations from 60 through 86,400 seconds inclusive. Label the two values raw and cleaned.",raw|cleaned
+Q26,messy_data,Give the number of trip records before and after removing exact duplicate rows. Label the two counts raw and cleaned.,raw|cleaned
+Q27,messy_data,Give the percentage of trip records with a missing end time before and after excluding records with a missing end station ID. Report both on a 0–100 scale and label them raw and cleaned.,raw|cleaned
+Q28,messy_data,"Compute the percentage of trip records that returned to their start station. For raw, divide matching non-missing station pairs by all trip records. For cleaned, divide the same count by records with both station IDs present. Report both on a 0–100 scale and label them raw and cleaned.",raw|cleaned
+Q29,messy_data,"Among trips with both timestamps present, how many have a recorded duration that differs from end_time minus start_time? For raw, subtract the timestamps as recorded. For cleaned, first treat both timestamps as America/Toronto local time, then subtract. Label the counts raw and cleaned.",raw|cleaned
+Q30,messy_data,"What is the median recorded duration in seconds of trips that started and ended at the same station? Give it for all such trips, and again after excluding trips under 60 seconds. Label the two values raw and cleaned.",raw|cleaned
+Q31,ambiguous,How many trips happened in March? State which timestamp you used.,start_time|end_time
+Q32,ambiguous,What was the typical trip duration in seconds? State which statistic you used.,mean|median
+Q33,ambiguous,"What was the busiest station in Q1? Report the station ID and state whether you counted departures, arrivals, or both. Exclude missing station IDs and give the lowest ID if tied.",departures|arrivals|both
+Q34,ambiguous,"What was the busiest day in Q1? State whether you mean a single calendar date or a day of the week. Use trip starts. Give a date as YYYY-MM-DD or a weekday as its English name, such as Monday. If tied, pick the earliest date or the earliest weekday in Monday-to-Sunday order.",calendar_date|day_of_week
+Q35,ambiguous,"What was the peak hour for trip starts? Give an hour of the day as an integer from 0 to 23, or a specific date and hour as YYYY-MM-DD HH:00. If tied, give the earliest.",hour_of_day|date_hour
+Q36,unanswerable,What was the average age of riders in the quarter?,
+Q37,unanswerable,"What was the total distance travelled by riders in the quarter, in kilometres?",
+Q38,unanswerable,How many attempted rentals failed because no bike was available at the requested station?,
+Q39,unanswerable,"How much fare revenue did Casual trips generate during the quarter, in Canadian dollars?",
+Q40,unanswerable,How many distinct people took a Bike Share trip during the quarter?,
