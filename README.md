@@ -2,6 +2,8 @@
 
 A model can write pandas code that runs and prints a believable number while answering a slightly different question. It can also answer a question the data cannot answer at all. This project measures how often that happens, using 40 fixed questions about Toronto Bike Share trips, and tests how many of the mistakes a simple rules checker can catch without seeing the answer key.
 
+This is a pilot study, built under time and budget limits to practise designing and running a careful evaluation. With 40 questions and one run per model, it can suggest differences but not establish them.
+
 | Notebook | What it does | |
 |---|---|---|
 | [`bike_share_reliability.ipynb`](notebooks/bike_share_reliability.ipynb) | Runs the benchmark: asks each model, runs its code, grades it and checks it | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TheZaraKhan/ai-reliability/blob/main/notebooks/bike_share_reliability.ipynb) |
@@ -88,16 +90,17 @@ To rebuild the answer key, run `build_answer_key.ipynb`. It warns you if the Cit
 
 ## Limitations
 
-- One quarter of one city's data, 40 questions, and an answer key maintained by one person. The second-check calculations guard against coding slips, but a shared misreading of a question would affect both.
+- Pilot scale. One quarter of one city's data, 40 questions, one run per model, and an answer key maintained by one person. Larger question sets and repeated runs would narrow the uncertainty and allow reliable comparison between models. The second-check calculations guard against coding slips, but a shared misreading of a question would affect both.
+- Gemini's lead may reflect settings, not the model. Gemini ran in JSON mode and the others did not, and JSON mode is what kept its keys intact. The end-to-end gap should not be read as a difference in model quality.
 - Each question was asked once. Haiku 5.5 does not accept a temperature setting, so its answers may vary between runs.
 - Written answers must reuse the exact keys of the printed output. A right value under different keys is scored as `unparseable_answer`, which lowers end-to-end accuracy for GPT and Haiku. The "analysis correct" column separates the two.
 - The rules checker only sees surface problems. Wrong-but-clean answers, unwarranted abstentions and answers to unanswerable questions that use real columns all get past it.
-- The code runner limits time, memory and output but is not a security sandbox. For this run, the code review was done by Claude at my request rather than by me line by line.
-- I used AI assistance to draft questions and pandas code. Every reference answer is verified by the independent second check.
+- The code runner limits time, memory and output but is not a security sandbox. I reviewed the model-generated code myself before approving it, and used Claude as a second reviewer to catch errors I might have missed.
+- I designed the benchmark, grading rules and checker, and interpreted the results. I used AI assistance to draft questions and pandas code, and I verified every reference answer with an independent second calculation. I built the project in 5 days.
 
 ## Future work
 
-- Harder questions aimed at window boundaries, daylight saving time and denominators with missing data.
+- A larger question set with Harder questions aimed at window boundaries, daylight saving time and denominators with missing data.
 - Repeated runs to measure answer stability.
 - A stricter reporting prompt, or JSON mode for every provider, to compare reporting accuracy fairly.
 - A semantic checker that recomputes answers or asks a second model to review the code.
